@@ -86,3 +86,148 @@ details > summary::-webkit-details-marker { display: none; }
 		transition-duration: 0.01ms !important;
 	}
 }
+
+/* ===========================================================================
+   Editorial homepage
+   ---------------------------------------------------------------------------
+   The look is didone-and-cream: Bodoni Moda set large, brass hairlines, wide
+   letterspaced labels, and a lot of air. Everything here is CSS — the homepage
+   ships zero JavaScript of its own, which is the whole point of leaving a
+   builder platform.
+   =========================================================================== */
+
+/* These live in @layer components on purpose. Declared as plain rules they
+   would sit *after* Tailwind's utilities in the stylesheet and win every
+   specificity tie — so `.display leading-[1.25]` would silently keep the 0.94
+   line-height below and set overlapping lines. In the components layer,
+   utilities override them, which is the expected mental model. */
+@layer components {
+	/* Letterspaced label. Tracking this wide needs the extra right padding, or
+	   the final letter's spacing collides with whatever sits beside it. */
+	.label {
+		font-size: 0.68rem;
+		font-weight: 600;
+		letter-spacing: 0.24em;
+		text-transform: uppercase;
+		padding-right: 0.24em;
+	}
+
+	/* Display type. `text-wrap: balance` stops a lone orphan word on the second
+	   line of a headline, which at this size is very visible. The tight default
+	   line-height suits the huge hero setting; anything smaller overrides it
+	   with a `leading-*` utility. */
+	.display {
+		font-family: var(--font-serif);
+		font-weight: 400;
+		line-height: 0.94;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
+	/* Brass hairline. Deliberately 1px and low-contrast — at this scale a
+	   heavier rule reads as a table border rather than a typographic device. */
+	.hairline {
+		border: 0;
+		border-top: 1px solid var(--border);
+		margin: 0;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+   Rotating role — "Photographer / Videographer / Friend", carried over from the
+   current site's hero.
+
+   The three words are absolutely positioned and cross-faded on a 12s cycle. A
+   fourth, visually hidden copy of the longest word stays in flow to reserve the
+   box, so the line beneath never shifts as the words swap (a layout-shift bug
+   that would otherwise land straight in CLS).
+   --------------------------------------------------------------------------- */
+.role {
+	position: relative;
+	display: inline-block;
+	vertical-align: top;
+}
+.role-sizer {
+	visibility: hidden;
+}
+.role > span:not(.role-sizer) {
+	position: absolute;
+	inset: 0;
+	white-space: nowrap;
+	opacity: 0;
+	animation: role-cycle 12s infinite both;
+}
+.role > span:nth-of-type(2) { animation-delay: 0s; }
+.role > span:nth-of-type(3) { animation-delay: 4s; }
+.role > span:nth-of-type(4) { animation-delay: 8s; }
+
+@keyframes role-cycle {
+	0%              { opacity: 0; transform: translateY(0.18em); }
+	4%, 28%         { opacity: 1; transform: translateY(0); }
+	33%, 100%       { opacity: 0; transform: translateY(-0.18em); }
+}
+
+/* Reduced motion: stack all three words instead of cycling them. This is also
+   exactly how the current site's copy reads as plain text, so nothing is lost. */
+@media (prefers-reduced-motion: reduce) {
+	.role { display: block; }
+	.role-sizer { display: none; }
+	.role > span:not(.role-sizer) {
+		position: static;
+		display: block;
+		opacity: 1;
+		animation: none;
+		transform: none;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+   Scroll reveal — progressive enhancement only.
+
+   Where scroll-driven animations aren't supported (Safari before 26, Firefox
+   without the flag), the @supports block never applies and content is simply
+   visible. Nothing is ever hidden by default, so a browser that can't animate
+   still shows a complete page — the failure mode that matters.
+   --------------------------------------------------------------------------- */
+@keyframes reveal-in {
+	from { opacity: 0; transform: translateY(22px); }
+	to   { opacity: 1; transform: translateY(0); }
+}
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.reveal {
+			animation: reveal-in linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 34%;
+		}
+	}
+}
+
+/* Slow ken-burns drift on full-bleed image bands. Subtle enough to register as
+   life rather than as an effect. */
+@keyframes drift {
+	from { transform: scale(1); }
+	to   { transform: scale(1.06); }
+}
+.drift {
+	animation: drift 18s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+	.drift { animation: none; }
+}
+
+/* Category card: the caption underline draws in from the left on hover, which
+   is the one interactive flourish on the page. */
+@layer components {
+	.card-rule {
+		display: block;
+		height: 1px;
+		width: 0;
+		background: var(--accent);
+		transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+}
+.group:hover .card-rule,
+.group:focus-visible .card-rule {
+	width: 3.5rem;
+}

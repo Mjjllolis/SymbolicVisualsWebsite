@@ -16,7 +16,7 @@ export async function InstagramFeed() {
 
   return (
     <Section tone="soft">
-      <Container>
+      <Container wide>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow mb-3">Latest work</p>
