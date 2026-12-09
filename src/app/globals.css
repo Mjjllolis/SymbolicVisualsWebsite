@@ -22,6 +22,7 @@
 	--ink: #14110d;          /* near-black, for full-bleed image sections */
 	--font-sans: "Inter", system-ui, sans-serif;
 	--font-serif: "Bodoni Moda", Georgia, serif;
+	--font-script: "Parisienne", cursive;
 }
 
 html {
@@ -230,4 +231,248 @@ details > summary::-webkit-details-marker { display: none; }
 .group:hover .card-rule,
 .group:focus-visible .card-rule {
 	width: 3.5rem;
+}
+
+/* ===========================================================================
+   Camera language
+   ---------------------------------------------------------------------------
+   The motion vocabulary for the homepage: a shutter opening, a lens pulling
+   focus, layers drifting at different depths, and a viewfinder HUD.
+
+   Everything degrades to a static, fully-legible page. The `.fx-on` class is
+   added by ScrollFX only when JS runs AND the visitor hasn't asked for reduced
+   motion — so the "hidden" starting states below can only ever apply when
+   something is guaranteed to reveal them again.
+   =========================================================================== */
+
+/* --- Shutter intro -------------------------------------------------------- */
+
+.aperture {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	pointer-events: none;
+	animation: aperture-fade 1.9s forwards;
+}
+
+/* A hexagon is the shape a six-blade iris actually opens into. It scales out
+   past the viewport corners, so the last thing you see is the page, not a
+   shrinking artifact. */
+.aperture-blades {
+	position: absolute;
+	inset: 0;
+	background: var(--background);
+	clip-path: polygon(
+		0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%,
+		50% 12%, 88% 32%, 88% 68%, 50% 88%, 12% 68%, 12% 32%, 50% 12%
+	);
+	animation: aperture-open 1.5s cubic-bezier(0.65, 0, 0.2, 1) forwards;
+}
+
+@keyframes aperture-open {
+	0%   { clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%, 50% 50%); }
+	100% { clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, 50% -60%, 190% -10%, 190% 110%, 50% 160%, -90% 110%, -90% -10%, 50% -60%); }
+}
+
+.aperture-word {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	font-family: var(--font-serif);
+	font-size: clamp(1.5rem, 4vw, 2.5rem);
+	letter-spacing: 0.04em;
+	color: var(--foreground);
+	animation: aperture-word 1.1s ease-out forwards;
+}
+
+@keyframes aperture-word {
+	0%   { opacity: 0; letter-spacing: 0.3em; }
+	35%  { opacity: 1; letter-spacing: 0.06em; }
+	100% { opacity: 0; letter-spacing: 0.02em; }
+}
+
+@keyframes aperture-fade {
+	0%, 78% { opacity: 1; }
+	100%    { opacity: 0; visibility: hidden; }
+}
+
+/* --- Parallax ------------------------------------------------------------- */
+/* ScrollFX writes --py; the element just consumes it. Transform only, so this
+   never causes layout or paint of anything but the layer itself. */
+.fx-on [data-parallax] {
+	transform: translate3d(0, var(--py, 0px), 0);
+	will-change: transform;
+}
+
+/* --- Focus pull ----------------------------------------------------------- */
+/* The starting blur is only applied under .fx-on — without JS the image is
+   simply sharp from the start, which is the correct failure mode for a
+   photography site. */
+.fx-on [data-focus] {
+	filter: blur(14px);
+	transform: scale(1.04);
+	opacity: 0;
+	transition: filter 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+		transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 0.7s ease-out;
+}
+.fx-on [data-focus].fx-in {
+	filter: blur(0);
+	transform: scale(1);
+	opacity: 1;
+}
+
+.fx-on [data-rise] {
+	opacity: 0;
+	transform: translateY(26px);
+	transition: opacity 0.75s ease-out, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fx-on [data-rise].fx-in {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+/* Stagger children of a rise group without needing a class per item. */
+.fx-on [data-rise]:nth-child(2) { transition-delay: 0.08s; }
+.fx-on [data-rise]:nth-child(3) { transition-delay: 0.16s; }
+.fx-on [data-rise]:nth-child(4) { transition-delay: 0.24s; }
+
+/* --- Viewfinder HUD ------------------------------------------------------- */
+
+.viewfinder {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* Corner brackets, drawn with borders on four tiny absolutely-placed boxes. */
+.vf-corner {
+	position: absolute;
+	width: 26px;
+	height: 26px;
+	border: 1px solid rgba(255, 255, 255, 0.85);
+}
+.vf-corner.tl { top: 14px; left: 14px; border-right: 0; border-bottom: 0; }
+.vf-corner.tr { top: 14px; right: 14px; border-left: 0; border-bottom: 0; }
+.vf-corner.bl { bottom: 14px; left: 14px; border-right: 0; border-top: 0; }
+.vf-corner.br { bottom: 14px; right: 14px; border-left: 0; border-top: 0; }
+
+/* Focus reticle — breathes very slowly, the way a camera hunts and settles. */
+.vf-reticle {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 62px;
+	height: 62px;
+	margin: -31px 0 0 -31px;
+	border: 1px solid rgba(255, 255, 255, 0.5);
+	border-radius: 2px;
+	animation: vf-hunt 5.5s ease-in-out infinite;
+}
+@keyframes vf-hunt {
+	0%, 100% { transform: scale(1);    opacity: 0.5; }
+	45%      { transform: scale(0.86); opacity: 0.95; }
+	55%      { transform: scale(0.86); opacity: 0.95; }
+}
+
+/* Exposure readout. Tabular numerals so the digits don't jitter. */
+.vf-readout {
+	position: absolute;
+	left: 14px;
+	bottom: 14px;
+	display: flex;
+	gap: 0.85rem;
+	font-size: 0.6rem;
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	color: rgba(255, 255, 255, 0.9);
+	font-variant-numeric: tabular-nums;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.vf-rec {
+	position: absolute;
+	right: 14px;
+	bottom: 14px;
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-size: 0.6rem;
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	color: rgba(255, 255, 255, 0.9);
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.vf-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: #e0533f;
+	animation: vf-blink 2.4s steps(1, end) infinite;
+}
+@keyframes vf-blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.15; } }
+
+/* --- Contact sheet -------------------------------------------------------- */
+/* The work index, set like a strip of film: sprocket holes down each side and
+   a frame number under every image. */
+
+.sprockets {
+	background-image: radial-gradient(circle, var(--border) 0 42%, transparent 44%);
+	background-size: 14px 22px;
+	background-repeat: repeat-y;
+}
+
+/* Shutter flash on hover — a single white pulse across the frame, as if the
+   photograph were being taken as you point at it. */
+.frame-flash::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: #fff;
+	opacity: 0;
+	pointer-events: none;
+}
+.group:hover .frame-flash::after {
+	animation: shutter-flash 0.5s ease-out;
+}
+@keyframes shutter-flash {
+	0%   { opacity: 0; }
+	12%  { opacity: 0.55; }
+	100% { opacity: 0; }
+}
+
+/* --- Marquee -------------------------------------------------------------- */
+.marquee {
+	display: flex;
+	width: max-content;
+	animation: marquee-scroll 38s linear infinite;
+}
+@keyframes marquee-scroll { to { transform: translateX(-50%); } }
+
+/* --- Script accent -------------------------------------------------------- */
+@layer components {
+	.script {
+		font-family: var(--font-script), cursive;
+		font-weight: 400;
+		letter-spacing: 0;
+	}
+}
+
+/* --- Decorative hairline wave --------------------------------------------- */
+.wave {
+	position: absolute;
+	pointer-events: none;
+	color: var(--accent);
+	opacity: 0.28;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.marquee,
+	.vf-reticle,
+	.vf-dot,
+	.aperture,
+	.aperture-blades,
+	.aperture-word { animation: none; }
+	.aperture { display: none; }
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Bodoni_Moda } from "next/font/google";
+import { Inter, Bodoni_Moda, Parisienne } from "next/font/google";
 import { JsonLd } from "@/components/JsonLd";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
@@ -14,6 +14,15 @@ const bodoni = Bodoni_Moda({
   variable: "--font-serif",
   display: "swap",
   // Bodoni Moda ships no override metrics; without this Next logs a build warning.
+  adjustFontFallback: false,
+});
+// Script accent, used for a handful of words only — never for anything a
+// visitor has to read at length. One weight, subset to latin.
+const parisienne = Parisienne({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-script",
+  display: "swap",
   adjustFontFallback: false,
 });
 
@@ -61,7 +70,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${bodoni.variable}`}>
+      <body className={`${inter.variable} ${bodoni.variable} ${parisienne.variable}`}>
         {/* Sitewide structured data: the LocalBusiness node every Service, FAQ and
             Breadcrumb schema on the site references by @id. */}
         <JsonLd data={[localBusinessSchema(), personSchema()]} />
