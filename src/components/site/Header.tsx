@@ -24,18 +24,18 @@ export function Header() {
             <div key={item.href} className="group relative">
               <Link
                 href={item.href}
-                className="text-sm text-foreground/80 transition-colors hover:text-accent"
+                className="text-sm text-foreground/80 transition-colors hover:text-sienna"
               >
                 {item.label}
               </Link>
               {item.children ? (
                 <div className="invisible absolute left-1/2 top-full z-10 w-56 -translate-x-1/2 pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                  <ul className="rounded-xl border border-border bg-surface p-2 shadow-lg">
+                  <ul className="border border-border bg-background p-2 shadow-[0_20px_40px_-20px_rgba(58,46,38,0.35)]">
                     {item.children.map((c) => (
                       <li key={c.href}>
                         <Link
                           href={c.href}
-                          className="block rounded-lg px-3 py-2 text-sm text-foreground/80 hover:bg-accent-soft hover:text-foreground"
+                          className="block px-3 py-2 text-sm text-foreground/80 hover:bg-sand hover:text-foreground"
                         >
                           {c.label}
                         </Link>
@@ -48,7 +48,7 @@ export function Header() {
           ))}
           <Link
             href="/client-galleries"
-            className="rounded-full border border-border px-4 py-1.5 text-sm text-foreground/80 transition-colors hover:border-accent hover:text-accent"
+            className="rounded-full border border-border px-4 py-1.5 text-sm text-foreground/80 transition-colors hover:border-sienna hover:text-sienna"
           >
             Client Galleries
           </Link>
@@ -90,7 +90,7 @@ export function Header() {
             <li key={item.href} className="border-t border-border/60 py-3">
               <Link
                 href={item.href}
-                className="block font-medium text-accent"
+                className="block font-medium text-sienna"
                 {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               >
                 {item.label}

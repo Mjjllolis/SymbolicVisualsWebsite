@@ -1,16 +1,11 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, faqPageSchema, serviceSchema } from "@/lib/schema";
-import {
-  Container,
-  LocationChips,
-  Prose,
-  Section,
-  SectionHeading,
-} from "@/components/site/Layout";
-import Breadcrumbs from "@/components/site/Breadcrumbs";
+import { Container, LocationChips, Prose, Section } from "@/components/site/Layout";
+import PageHero from "@/components/site/PageHero";
+import { Kicker, Pic } from "@/components/home/kit";
+import { servicePhotos } from "@/lib/service-photos";
 import PricingGroups from "@/components/site/PricingCards";
 import FaqSection from "@/components/site/FaqSection";
 import CtaBand from "@/components/site/CtaBand";
@@ -40,6 +35,8 @@ export default function ServicePage({ params }: Params) {
   if (!service) notFound();
 
   const gallery = getGallery(service.slug);
+  const photos = servicePhotos(service.slug);
+  const sidePhoto = photos[2] ?? gallery?.photos[0];
   const trail = [
     { name: "Home", path: "/" },
     { name: "Services & Pricing", path: "/pricing" },
@@ -70,50 +67,41 @@ export default function ServicePage({ params }: Params) {
         ]}
       />
 
-      {/* ------------------------------------------------------------- Header */}
-      <Section className="pb-0">
-        <Container>
-          <Breadcrumbs trail={trail} />
-          <div className="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:items-center">
-            <div>
-              <SectionHeading
-                as="h1"
-                eyebrow={service.eyebrow}
-                title={service.h1}
-                lead={service.intro}
-              />
-              {service.locations?.length ? (
-                <div className="mt-7">
-                  <LocationChips locations={service.locations} />
-                </div>
-              ) : null}
-            </div>
-
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-accent-soft lg:aspect-[4/5]">
-              <Image
-                src={service.hero.src}
-                alt={service.hero.alt}
-                fill
-                priority
-                sizes="(min-width: 1024px) 42vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-          </div>
-        </Container>
-      </Section>
+      <PageHero
+        trail={trail}
+        eyebrow={service.eyebrow}
+        title={service.h1}
+        lead={service.intro}
+        photos={photos.slice(0, 2)}
+      >
+        {service.locations?.length ? <LocationChips locations={service.locations} /> : null}
+      </PageHero>
 
       {/* --------------------------------------------------------- Body copy */}
-      <Section className="pb-0">
-        <Container>
-          <Prose paragraphs={service.body} />
-        </Container>
-      </Section>
+      <section className="bg-sand px-6 py-24 sm:px-10">
+        <div className={`mx-auto grid max-w-6xl gap-14 ${sidePhoto ? "lg:grid-cols-[1.2fr_0.8fr]" : ""}`}>
+          <div>
+            <Kicker className="text-moss">The details</Kicker>
+            <h2 className="mb-8 mt-3 font-serif text-4xl text-espresso sm:text-5xl">What to expect</h2>
+            <Prose paragraphs={service.body} />
+          </div>
+          {sidePhoto ? (
+            <div className="hidden lg:block">
+              <Pic p={sidePhoto} className="sticky top-28 aspect-[3/4]" sizes="35vw" />
+            </div>
+          ) : null}
+        </div>
+      </section>
 
       {/* ---------------------------------------------------------- Packages */}
       <Section>
         <Container>
-          <h2 className="sr-only">{service.navLabel} packages and pricing</h2>
+          <div className="mb-14 text-center">
+            <Kicker className="text-moss">Investment</Kicker>
+            <h2 className="mt-3 font-serif text-4xl text-espresso sm:text-5xl">
+              {service.navLabel} packages
+            </h2>
+          </div>
           <PricingGroups groups={service.groups} />
           <p className="mt-8 text-sm text-muted">*All prices include tax.</p>
         </Container>
@@ -121,34 +109,27 @@ export default function ServicePage({ params }: Params) {
 
       {/* ----------------------------------------------------------- Gallery */}
       {gallery ? (
-        <Section tone="soft" className="py-14">
-          <Container>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionHeading eyebrow="Recent work" title={`${service.navLabel} portfolio`} />
-              <Link
-                href={`/portfolio/${gallery.slug}`}
-                className="font-medium text-accent underline underline-offset-4"
-              >
-                See the full gallery
-              </Link>
+        <section className="bg-moss py-24 text-background">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-6 sm:px-10">
+            <div>
+              <Kicker className="text-sage">Recent work</Kicker>
+              <h2 className="mt-3 font-serif text-4xl sm:text-5xl">{service.navLabel} portfolio</h2>
             </div>
-            <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {gallery.photos.slice(0, 4).map((p) => (
-                <li key={p.src} className="overflow-hidden rounded-lg bg-accent-soft">
-                  <Image
-                    src={p.src}
-                    alt={p.alt}
-                    width={600}
-                    height={750}
-                    loading="lazy"
-                    sizes="(min-width: 640px) 25vw, 50vw"
-                    className="h-full w-full object-cover"
-                  />
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </Section>
+            <Link
+              href={`/portfolio/${gallery.slug}`}
+              className="inline-flex items-center gap-2 border-b border-current pb-0.5 text-sm font-medium transition-opacity hover:opacity-70"
+            >
+              See the full gallery <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <ul className="mt-12 grid grid-cols-2 gap-2 px-2 sm:grid-cols-4">
+            {gallery.photos.slice(0, 8).map((p, i) => (
+              <li key={p.src} className={i > 3 ? "hidden sm:block" : ""}>
+                <Pic p={p} className="aspect-[3/4]" sizes="(min-width: 640px) 25vw, 50vw" />
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       {/* --------------------------------------------------------------- FAQ */}
@@ -162,7 +143,7 @@ export default function ServicePage({ params }: Params) {
 
       <CtaBand
         title={`Book ${service.navLabel.toLowerCase()} in Baton Rouge`}
-        lead="Send me the date and what you have in mind — I'll come back with availability and an exact quote."
+        lead="Send me the date and what you have in mind, and I’ll come back with availability and an exact quote."
       />
     </>
   );

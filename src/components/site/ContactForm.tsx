@@ -7,8 +7,8 @@ import { NAP } from "@/lib/site";
 type Status = "idle" | "sending" | "sent" | "error";
 
 const field =
-  "w-full rounded-xl border border-border bg-surface px-4 py-3 text-[16px] outline-none transition-colors focus:border-accent";
-const label = "mb-1.5 block text-sm font-medium";
+  "w-full border-0 border-b border-espresso/25 bg-transparent px-0 py-3 text-[16px] text-espresso outline-none transition-colors placeholder:text-muted/60 focus:border-sienna focus:ring-0";
+const label = "block text-[11px] font-medium uppercase tracking-[0.22em] text-moss";
 
 /**
  * Contact form.
@@ -57,10 +57,10 @@ export function ContactForm({ defaultSessionType }: { defaultSessionType?: strin
 
   if (status === "sent") {
     return (
-      <div className="rounded-2xl border border-accent bg-accent-soft p-8">
-        <p className="eyebrow mb-2">Message sent</p>
+      <div className="bg-moss p-10 text-background">
+        <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.28em] text-sand">Message sent</p>
         <h2 className="font-serif text-2xl">Thanks — I&apos;ll be in touch.</h2>
-        <p className="mt-3 max-w-prose leading-relaxed text-muted">
+        <p className="mt-3 max-w-prose leading-relaxed text-background/80">
           Your enquiry is in and a confirmation is on its way to your inbox. I reply to
           everything personally, usually within a day.
         </p>
@@ -79,14 +79,14 @@ export function ContactForm({ defaultSessionType }: { defaultSessionType?: strin
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className={label} htmlFor="name">
-            Your name <span className="text-accent">*</span>
+            Your name <span className="text-sienna">*</span>
           </label>
           <input id="name" name="name" required autoComplete="name" className={field} />
           {errors.name ? <p className="mt-1 text-sm text-red-700">{errors.name}</p> : null}
         </div>
         <div>
           <label className={label} htmlFor="email">
-            Email address <span className="text-accent">*</span>
+            Email address <span className="text-sienna">*</span>
           </label>
           <input id="email" name="email" type="email" required autoComplete="email" className={field} />
           {errors.email ? <p className="mt-1 text-sm text-red-700">{errors.email}</p> : null}
@@ -96,14 +96,14 @@ export function ContactForm({ defaultSessionType }: { defaultSessionType?: strin
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className={label} htmlFor="phone">
-            Phone number <span className="text-accent">*</span>
+            Phone number <span className="text-sienna">*</span>
           </label>
           <input id="phone" name="phone" type="tel" required autoComplete="tel" className={field} />
           {errors.phone ? <p className="mt-1 text-sm text-red-700">{errors.phone}</p> : null}
         </div>
         <div>
           <label className={label} htmlFor="sessionType">
-            What kind of session? <span className="text-accent">*</span>
+            What kind of session? <span className="text-sienna">*</span>
           </label>
           <select
             id="sessionType"
@@ -156,7 +156,7 @@ export function ContactForm({ defaultSessionType }: { defaultSessionType?: strin
 
       <div>
         <label className={label} htmlFor="message">
-          Message <span className="text-accent">*</span>
+          Message <span className="text-sienna">*</span>
         </label>
         <textarea
           id="message"
@@ -170,7 +170,7 @@ export function ContactForm({ defaultSessionType }: { defaultSessionType?: strin
       </div>
 
       {formError ? (
-        <p role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p role="alert" className="border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
           {formError}
         </p>
       ) : null}
@@ -178,7 +178,7 @@ export function ContactForm({ defaultSessionType }: { defaultSessionType?: strin
       <button
         type="submit"
         disabled={status === "sending"}
-        className="rounded-full bg-foreground px-7 py-3 font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="rounded-full bg-sienna px-7 py-3 text-sm font-medium tracking-wide text-background transition-colors hover:bg-espresso disabled:opacity-60"
       >
         {status === "sending" ? "Sending…" : "Send message"}
       </button>

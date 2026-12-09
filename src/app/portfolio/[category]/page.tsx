@@ -1,10 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, imageGallerySchema } from "@/lib/schema";
-import { Container, Section, SectionHeading } from "@/components/site/Layout";
-import Breadcrumbs from "@/components/site/Breadcrumbs";
+import PageHero from "@/components/site/PageHero";
+import { TextLink } from "@/components/home/kit";
 import GalleryGrid from "@/components/site/GalleryGrid";
 import CtaBand from "@/components/site/CtaBand";
 import { galleries, getGallery } from "@/lib/portfolio";
@@ -53,31 +52,17 @@ export default function GalleryPage({ params }: Params) {
         ]}
       />
 
-      <Section>
-        <Container>
-          <Breadcrumbs trail={trail} />
-          <div className="mt-6">
-            <SectionHeading as="h1" eyebrow={gallery.kicker} title={gallery.h1} lead={gallery.intro} />
-          </div>
+      <PageHero trail={trail} eyebrow={gallery.kicker} title={gallery.h1} lead={gallery.intro}>
+        {service ? (
+          <TextLink href={`/pricing/${service.slug}`}>
+            {service.navLabel} from {service.cardPrice.replace(/^Starting at /, "")}
+          </TextLink>
+        ) : null}
+      </PageHero>
 
-          {service ? (
-            <p className="mt-6 text-muted">
-              {service.navLabel} start at{" "}
-              <Link
-                href={`/pricing/${service.slug}`}
-                className="font-medium text-accent underline underline-offset-4"
-              >
-                {service.cardPrice.replace(/^Starting at /, "")}
-              </Link>
-              .
-            </p>
-          ) : null}
-
-          <div className="mt-12">
-            <GalleryGrid photos={gallery.photos} />
-          </div>
-        </Container>
-      </Section>
+      <section className="px-2 pb-24 sm:px-3">
+        <GalleryGrid photos={gallery.photos} />
+      </section>
 
       <CtaBand
         title={`Book a ${gallery.label.toLowerCase()} session`}

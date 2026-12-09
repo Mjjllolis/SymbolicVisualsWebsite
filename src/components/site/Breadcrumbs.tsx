@@ -7,7 +7,7 @@ import Link from "next/link";
  */
 export function Breadcrumbs({ trail }: { trail: { name: string; path: string }[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-sm text-muted">
+    <nav aria-label="Breadcrumb" className="text-xs uppercase tracking-[0.18em] text-muted">
       <ol className="flex flex-wrap items-center gap-2">
         {trail.map((crumb, i) => {
           const last = i === trail.length - 1;
@@ -18,7 +18,7 @@ export function Breadcrumbs({ trail }: { trail: { name: string; path: string }[]
                   {crumb.name}
                 </span>
               ) : (
-                <Link href={crumb.path} className="hover:text-accent">
+                <Link href={crumb.path} className="hover:text-sienna">
                   {crumb.name}
                 </Link>
               )}

@@ -10,7 +10,7 @@ export function MapEmbed({ className = "" }: { className?: string }) {
   const query = encodeURIComponent(`${NAP.name}, ${ADDRESS_LINE}`);
 
   return (
-    <div className={`overflow-hidden rounded-2xl border border-border bg-accent-soft ${className}`}>
+    <div className={`overflow-hidden bg-sand ${className}`}>
       <iframe
         title={`Map showing ${NAP.name} at ${ADDRESS_LINE}`}
         src={`https://www.google.com/maps?q=${query}&output=embed`}

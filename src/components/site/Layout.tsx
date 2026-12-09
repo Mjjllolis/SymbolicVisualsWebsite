@@ -31,7 +31,7 @@ export function Section({
 }) {
   const tones = {
     default: "",
-    soft: "bg-accent-soft/50",
+    soft: "bg-sand",
     ink: "band-ink",
   } as const;
   return (
@@ -57,8 +57,10 @@ export function SectionHeading({
 }) {
   return (
     <header className={align === "center" ? "text-center" : ""}>
-      {eyebrow ? <p className="eyebrow mb-3">{eyebrow}</p> : null}
-      <As className="text-3xl leading-tight sm:text-4xl lg:text-[2.75rem]">{title}</As>
+      {eyebrow ? (
+        <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.28em] text-moss">{eyebrow}</p>
+      ) : null}
+      <As className="font-serif text-4xl leading-tight text-espresso sm:text-5xl">{title}</As>
       {lead ? (
         <p
           className={`mt-5 text-lg leading-relaxed text-muted ${
@@ -90,7 +92,7 @@ export function LocationChips({ locations }: { locations: string[] }) {
       {locations.map((l) => (
         <li
           key={l}
-          className="rounded-full border border-border bg-surface px-3 py-1 text-sm text-muted"
+          className="rounded-full border border-moss/30 px-4 py-1.5 text-xs uppercase tracking-[0.14em] text-moss"
         >
           {l}
         </li>

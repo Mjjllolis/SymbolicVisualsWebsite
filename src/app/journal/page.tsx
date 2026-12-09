@@ -2,8 +2,9 @@ import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema } from "@/lib/schema";
-import { Container, Section, SectionHeading } from "@/components/site/Layout";
-import Breadcrumbs from "@/components/site/Breadcrumbs";
+import PageHero from "@/components/site/PageHero";
+import CtaBand from "@/components/site/CtaBand";
+import { pic } from "@/lib/library";
 import { posts } from "@/lib/blog";
 
 export const metadata = pageMetadata({
@@ -23,47 +24,57 @@ export default function JournalIndex() {
     <>
       <JsonLd data={breadcrumbSchema(trail)} />
 
-      <Section>
-        <Container>
-          <Breadcrumbs trail={trail} />
-          <div className="mt-6">
-            <SectionHeading
-              as="h1"
-              eyebrow="Journal"
-              title="Photography Guides for Baton Rouge, LA"
-              lead="Straight answers to the questions people actually ask before booking — pricing, locations, timing and how to plan a session that's worth the money."
-            />
-          </div>
+      <PageHero
+        trail={trail}
+        eyebrow="Journal"
+        title="Photography Guides for Baton Rouge, LA"
+        lead="Straight answers to the questions people ask before booking: pricing, locations, timing and how to plan a session that’s worth it."
+        photos={[pic("senior-brenna-dyllan-3")]}
+      />
 
+      <section className="bg-sand px-6 py-24 sm:px-10">
+        <div className="mx-auto max-w-6xl">
           {posts.length ? (
-            <ul className="mt-12 divide-y divide-border border-y border-border">
-              {posts.map((post) => (
-                <li key={post.slug} className="py-7">
-                  <article>
-                    <p className="text-sm text-muted">
-                      <time dateTime={post.date}>
-                        {new Date(post.date).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
-                      </time>
-                    </p>
-                    <h2 className="mt-2 font-serif text-2xl">
-                      <Link href={`/journal/${post.slug}`} className="hover:text-accent">
+            <ul className="border-t border-espresso/15">
+              {posts.map((post, n) => (
+                <li key={post.slug} className="border-b border-espresso/15">
+                  <Link
+                    href={`/journal/${post.slug}`}
+                    className="group grid gap-4 py-10 md:grid-cols-[4rem_1fr_auto] md:items-baseline"
+                  >
+                    <span className="font-serif italic text-sienna">0{n + 1}</span>
+                    <article>
+                      <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-moss">
+                        <time dateTime={post.date}>
+                          {new Date(post.date).toLocaleDateString("en-US", {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          })}
+                        </time>
+                      </p>
+                      <h2 className="mt-3 font-serif text-3xl text-espresso transition-colors group-hover:text-sienna sm:text-4xl">
                         {post.title}
-                      </Link>
-                    </h2>
-                    <p className="mt-3 max-w-prose leading-relaxed text-muted">{post.excerpt}</p>
-                  </article>
+                      </h2>
+                      <p className="mt-3 max-w-prose leading-relaxed text-muted">{post.excerpt}</p>
+                    </article>
+                    <span
+                      aria-hidden="true"
+                      className="hidden h-12 w-12 place-items-center rounded-full border border-espresso/25 text-espresso transition-colors group-hover:bg-espresso group-hover:text-background md:grid"
+                    >
+                      →
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-12 text-muted">First guides coming soon.</p>
+            <p className="text-muted">First guides coming soon.</p>
           )}
-        </Container>
-      </Section>
+        </div>
+      </section>
+
+      <CtaBand />
     </>
   );
 }

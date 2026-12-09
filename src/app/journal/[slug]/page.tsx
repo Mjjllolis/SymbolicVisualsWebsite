@@ -57,9 +57,9 @@ export default function PostPage({ params }: Params) {
         <Container>
           <Breadcrumbs trail={trail} />
 
-          <article className="mt-8">
-            <header className="max-w-prose">
-              <p className="eyebrow mb-3">
+          <article className="mx-auto mt-12 max-w-3xl">
+            <header>
+              <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.28em] text-moss">
                 <time dateTime={post.date}>
                   {new Date(post.date).toLocaleDateString("en-US", {
                     year: "numeric",
@@ -68,15 +68,15 @@ export default function PostPage({ params }: Params) {
                   })}
                 </time>
               </p>
-              <h1 className="text-3xl leading-tight sm:text-4xl lg:text-[2.75rem]">{post.h1}</h1>
-              <p className="mt-5 text-lg leading-relaxed text-muted">{post.excerpt}</p>
+              <h1 className="font-serif text-[2.6rem] leading-[1.05] text-espresso sm:text-6xl">{post.h1}</h1>
+              <p className="mt-6 border-b border-border pb-10 text-xl leading-relaxed text-muted">{post.excerpt}</p>
             </header>
 
             <div className="mt-10 max-w-prose space-y-6 text-[1.0625rem] leading-relaxed text-foreground/85">
               {post.body.map((block, i) => {
                 if (block.type === "h2") {
                   return (
-                    <h2 key={i} className="pt-4 text-2xl">
+                    <h2 key={i} className="pt-6 font-serif text-3xl text-espresso">
                       {block.text}
                     </h2>
                   );
@@ -88,7 +88,7 @@ export default function PostPage({ params }: Params) {
                         <li key={item} className="flex gap-3">
                           <span
                             aria-hidden="true"
-                            className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-accent"
+                            className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-sienna"
                           />
                           <span>{item}</span>
                         </li>
@@ -101,15 +101,15 @@ export default function PostPage({ params }: Params) {
             </div>
 
             {service ? (
-              <p className="mt-12 max-w-prose rounded-2xl border border-border bg-accent-soft/60 p-6">
+              <p className="mt-14 max-w-prose bg-sand p-8">
                 <Link
                   href={`/pricing/${service.slug}`}
-                  className="font-medium text-accent underline underline-offset-4"
+                  className="font-medium text-sienna underline underline-offset-4"
                 >
                   See {service.navLabel.toLowerCase()} packages and pricing
                 </Link>{" "}
                 — or{" "}
-                <Link href="/contact" className="text-accent underline underline-offset-4">
+                <Link href="/contact" className="text-sienna underline underline-offset-4">
                   check availability
                 </Link>
                 .

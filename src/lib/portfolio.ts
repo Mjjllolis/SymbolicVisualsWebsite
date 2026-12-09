@@ -16,6 +16,8 @@
 // LSU or Baton Rouge is left alone. Never write alt that is just a filename.
 // ---------------------------------------------------------------------------
 
+import { byCategory } from "./library";
+
 export type Photo = {
   src: string;
   alt: string;
@@ -56,6 +58,7 @@ export const galleries: GalleryCategory[] = [
     pricingSlug: "weddings",
     cover: photo("https://images-pw.pixieset.com/elementfield/086033541/a2ef4a36f512ad7b9015abfe80f499a7-a37fe4fb.jpg", "Black and white romantic moment captured during outdoor wedding photoshoot — Baton Rouge wedding photography"),
     photos: [
+      ...byCategory("bridal", "wedding"),
       photo("https://images-pw.pixieset.com/elementfield/086033541/a2ef4a36f512ad7b9015abfe80f499a7-a37fe4fb.jpg", "Black and white romantic moment captured during outdoor wedding photoshoot — Baton Rouge wedding photography"),
       photo("https://images-pw.pixieset.com/elementfield/086033541/861e99a12b0b7381ab8e3b5d269801b2-40312fcb.jpg", "Romantic first dance moment in rustic barn wedding reception setting"),
       photo("https://images-pw.pixieset.com/elementfield/086033541/1ce295e998273a2f1fbf028e4fe34d61-89843791.jpg", "Bride in elegant fitted wedding dress poses in front of rustic barn doors with holiday wreaths"),
@@ -85,6 +88,7 @@ export const galleries: GalleryCategory[] = [
     pricingSlug: "senior-portraits",
     cover: photo("https://images-pw.pixieset.com/elementfield/671233541/D35A1748-71FC-495F-A5E7-23C61103431E-54cbb184.jpeg", "Person sitting on white church steps in front of Gothic architecture — Baton Rouge senior portrait session"),
     photos: [
+      ...byCategory("senior"),
       photo("https://images-pw.pixieset.com/elementfield/671233541/D35A1748-71FC-495F-A5E7-23C61103431E-54cbb184.jpeg", "Person sitting on white church steps in front of Gothic architecture — Baton Rouge senior portrait session"),
       photo("https://images-pw.pixieset.com/elementfield/671233541/B7ED99A2-8C3E-445F-B671-03C9C1FF1199-4b2f36e9.jpeg", "Graduate in purple academic regalia poses with LSU tiger statue on campus"),
       photo("https://images-pw.pixieset.com/elementfield/671233541/E23E0B17-A037-498D-9FFA-4C9EFAD05A22-80dfa380.jpeg", "Someone in a teal dress tosses a straw hat while posing for a casual photo outdoors"),
@@ -114,6 +118,7 @@ export const galleries: GalleryCategory[] = [
     pricingSlug: "portraits",
     cover: photo("https://images-pw.pixieset.com/elementfield/917268101/ML__8798-75dbd1d1.jpg", "Person with long blonde hair sharing a tender moment with a brown horse at sunset — Baton Rouge portrait session"),
     photos: [
+      ...byCategory("engagement", "portrait", "family"),
       photo("https://images-pw.pixieset.com/elementfield/917268101/ML__8798-75dbd1d1.jpg", "Person with long blonde hair sharing a tender moment with a brown horse at sunset — Baton Rouge portrait session"),
       photo("https://images-pw.pixieset.com/elementfield/eXAvRq/SVI_0062-026524be-1000.jpg", "Healthcare worker explains medical information to patient resting in hospital bed while reviewing documents together"),
       photo("https://images-pw.pixieset.com/elementfield/eXAvRq/SV-23of68-0be4fe6f-1000.jpg", "Professional in a gray blazer and pink top sits at desk with tablet while working in modern office with decorative shelving"),
@@ -187,5 +192,6 @@ export const homepageHighlights: Photo[] = [
  * page's central claim false.
  */
 export const lsuGraduationPhotos: Photo[] = galleries[1].photos.filter((p) =>
+  !p.src.startsWith("/images/library/") &&
   /lsu|cap and gown|graduat|regalia|diploma|tiger statue/i.test(p.alt)
 );

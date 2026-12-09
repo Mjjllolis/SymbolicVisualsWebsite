@@ -1,8 +1,10 @@
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, faqPageSchema } from "@/lib/schema";
-import { Container, Prose, Section, SectionHeading } from "@/components/site/Layout";
-import Breadcrumbs from "@/components/site/Breadcrumbs";
+import { Container, Prose, Section } from "@/components/site/Layout";
+import PageHero from "@/components/site/PageHero";
+import { Kicker } from "@/components/home/kit";
+import { servicePhotos } from "@/lib/service-photos";
 import FaqSection from "@/components/site/FaqSection";
 import MapEmbed from "@/components/site/MapEmbed";
 import { studioRentalFaqs } from "@/lib/faqs";
@@ -35,36 +37,39 @@ export default function StudioRentalPage() {
     <>
       <JsonLd data={[breadcrumbSchema(trail), faqPageSchema(studioRentalFaqs, "/studio-rental")]} />
 
-      <Section>
-        <Container>
-          <Breadcrumbs trail={trail} />
-          <div className="mt-6">
-            <SectionHeading
-              as="h1"
-              eyebrow="Rent the studio"
-              title="Photo Studio Rental in Baton Rouge, LA"
-              lead={`A working photography studio at ${ADDRESS_LINE}, available by the hour for headshots, portraits, product and content days.`}
-            />
-          </div>
+      <PageHero
+        trail={trail}
+        eyebrow="Rent the studio"
+        title="Photo Studio Rental in Baton Rouge, LA"
+        lead={`A working photography studio at ${ADDRESS_LINE}, available by the hour for headshots, portraits, product and content days.`}
+        photos={[...servicePhotos("headshots"), ...servicePhotos("branding")]}
+      >
+        <a
+          href={STUDIO_RENTAL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full bg-sienna px-6 py-3 text-sm font-medium tracking-wide text-background transition-colors hover:bg-espresso"
+        >
+          Check availability on Peerspace <span aria-hidden="true">→</span>
+        </a>
+      </PageHero>
 
-          <div className="mt-10 grid gap-12 lg:grid-cols-[1.1fr_1fr]">
-            <div>
-              <Prose paragraphs={body} />
-              <a
-                href={STUDIO_RENTAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-8 inline-block rounded-full bg-foreground px-7 py-3 font-medium text-background transition-opacity hover:opacity-90"
-              >
-                Check availability on Peerspace
-              </a>
-            </div>
+      <section className="bg-sand px-6 py-24 sm:px-10">
+        <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <Kicker className="text-moss">The space</Kicker>
+            <h2 className="mb-8 mt-3 font-serif text-4xl text-espresso sm:text-5xl">Yours by the hour</h2>
+            <Prose paragraphs={body} />
+          </div>
+          <div className="lg:pt-24">
             <MapEmbed />
           </div>
+        </div>
+      </section>
 
-          <div className="mt-16">
-            <FaqSection faqs={studioRentalFaqs} title="Studio rental questions" />
-          </div>
+      <Section>
+        <Container>
+          <FaqSection faqs={studioRentalFaqs} title="Studio rental questions" />
         </Container>
       </Section>
     </>

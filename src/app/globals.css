@@ -13,13 +13,18 @@
 
 :root {
 	--background: #faf7f1;   /* warm cream */
-	--foreground: #1f1b16;   /* ink */
-	--surface: #ffffff;
+	--foreground: #2e251f;   /* deep brown text */
+	--surface: #fffdf8;
 	--muted: #6b6258;
-	--border: #e7e0d4;
-	--accent: #b08544;       /* warm brass */
-	--accent-soft: #f3ebdc;
-	--ink: #14110d;          /* near-black, for full-bleed image sections */
+	--border: #e5dccd;
+	--accent: #8a5a36;       /* caramel brown (same as sienna) */
+	--accent-soft: #efe7da;
+	--ink: #3a2e26;          /* espresso, for dark bands; never pure black */
+	--sienna: #8a5a36;       /* caramel brown — the homepage call-to-action colour */
+	--moss: #4a5340;         /* deep moss green */
+	--sage: #a3ab8f;         /* soft sage */
+	--sand: #e9e1d3;         /* warm sand */
+	--espresso: #3a2e26;     /* espresso brown — the darkest tone; never pure black */
 	--font-sans: "Inter", system-ui, sans-serif;
 	--font-serif: "Bodoni Moda", Georgia, serif;
 	--font-script: "Parisienne", cursive;
@@ -58,7 +63,7 @@ h1, h2, h3, h4 {
 /* Full-bleed dark band, for hero and CTA sections where photography leads. */
 .band-ink {
 	background: var(--ink);
-	color: #f5f0e8;
+	color: var(--sand);
 }
 .band-ink h1, .band-ink h2, .band-ink h3 { color: #f5f0e8; }
 
@@ -317,7 +322,7 @@ details > summary::-webkit-details-marker { display: none; }
 		transform 1.15s cubic-bezier(0.22, 1, 0.36, 1),
 		opacity 0.7s ease-out;
 }
-.fx-on [data-focus].fx-in {
+.fx-on [data-focus][data-in] {
 	filter: blur(0);
 	transform: scale(1);
 	opacity: 1;
@@ -328,7 +333,7 @@ details > summary::-webkit-details-marker { display: none; }
 	transform: translateY(26px);
 	transition: opacity 0.75s ease-out, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.fx-on [data-rise].fx-in {
+.fx-on [data-rise][data-in] {
 	opacity: 1;
 	transform: translateY(0);
 }
@@ -476,3 +481,142 @@ details > summary::-webkit-details-marker { display: none; }
 	.aperture-word { animation: none; }
 	.aperture { display: none; }
 }
+
+/* ===========================================================================
+   Atelier — the homepage's exhibition-catalogue layer
+   =========================================================================== */
+
+/* Italic Bodoni is the accent voice (it replaced the old script face). */
+@layer components {
+	.ital {
+		font-family: var(--font-serif);
+		font-style: italic;
+		font-weight: 400;
+		letter-spacing: -0.01em;
+	}
+}
+
+/* Film grain over the whole page — a whisper, not an effect. Fixed and
+   pointer-transparent, so it never touches layout or interaction. */
+.atelier { position: relative; }
+.atelier::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 60;
+	pointer-events: none;
+	opacity: 0.06;
+	mix-blend-mode: multiply;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Images set inline in a sentence — pill-shaped, sitting on the baseline. */
+.inline-img {
+	position: relative;
+	display: inline-block;
+	width: 1.9em;
+	height: 0.95em;
+	margin: 0 0.08em;
+	vertical-align: -0.08em;
+	border-radius: 999px;
+	overflow: hidden;
+	background: var(--accent-soft);
+}
+@media (min-width: 640px) {
+	.inline-img { width: 2.3em; }
+}
+
+/* Exhibition rail — native horizontal scroll with snap; the first plate aligns
+   with the page gutter and the rail bleeds off the right edge. */
+.plate-rail {
+	display: flex;
+	gap: clamp(1rem, 2.4vw, 2rem);
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	padding-inline: max(1.25rem, calc((100vw - 1400px) / 2 + 2rem));
+	scroll-padding-inline: max(1.25rem, calc((100vw - 1400px) / 2 + 2rem));
+	padding-bottom: 1.5rem;
+	scrollbar-width: thin;
+	scrollbar-color: var(--accent) transparent;
+	list-style: none;
+	margin-bottom: 0;
+}
+.plate-rail:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.plate {
+	flex: 0 0 auto;
+	width: min(78vw, 400px);
+	scroll-snap-align: start;
+}
+.plate:nth-child(even) { margin-top: clamp(2rem, 6vw, 5rem); }
+
+/* Slow-turning seal on the hero. */
+.seal svg { animation: seal-spin 28s linear infinite; }
+@keyframes seal-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+	.seal svg { animation: none; }
+}
+
+/* Header floats over the homepage's full-bleed hero, then the page scrolls
+   under it. `:has()` keeps this a pure-CSS, homepage-only override of the
+   shared server-rendered header. */
+body:has(.atelier) > header {
+	position: absolute;
+	inset-inline: 0;
+	top: 0;
+	background: transparent;
+	border-color: rgba(255, 255, 255, 0.18);
+	backdrop-filter: none;
+	color: #f6f1e9;
+}
+body:has(.atelier) > header a,
+body:has(.atelier) > header label { color: #f6f1e9; }
+body:has(.atelier) > header .bg-surface a { color: var(--foreground); }
+body:has(.atelier) > header nav[aria-label="Primary mobile"] { background: var(--ink); }
+body:has(.atelier) > header nav[aria-label="Primary mobile"] a { color: #f6f1e9; }
+
+/* Crop marks on the hero corners. */
+.crop {
+	position: absolute;
+	width: 34px;
+	height: 34px;
+	border-color: rgba(255, 255, 255, 0.55);
+	pointer-events: none;
+	top: 92px;
+}
+.crop.tl { left: 22px; border-top: 1px solid; border-left: 1px solid; }
+.crop.tr { right: 22px; border-top: 1px solid; border-right: 1px solid; }
+
+/* Field-notes mosaic: CSS columns, so mixed orientations pack without JS. */
+.mosaic {
+	column-count: 1;
+	column-gap: clamp(0.75rem, 1.6vw, 1.25rem);
+	list-style: none;
+	padding: 0;
+	margin-bottom: 0;
+}
+@media (min-width: 640px)  { .mosaic { column-count: 2; } }
+@media (min-width: 1024px) { .mosaic { column-count: 3; } }
+.mosaic > li {
+	break-inside: avoid;
+	margin-bottom: clamp(0.75rem, 1.6vw, 1.25rem);
+	overflow: hidden;
+}
+@media (min-width: 640px) {
+	.plate-rail {
+		padding-inline: max(2rem, calc((100vw - 1400px) / 2 + 2rem));
+		scroll-padding-inline: max(2rem, calc((100vw - 1400px) / 2 + 2rem));
+	}
+}
+
+/* ===========================================================================
+   Homepage ground
+   =========================================================================== */
+
+.immersive {
+	background: var(--background);
+	color: var(--foreground);
+}
+
+/* Taller plates in the rail. */
+.immersive .plate { width: min(78vw, 420px); }

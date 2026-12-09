@@ -6,68 +6,88 @@ import { useEffect } from "react";
  * One client component drives every scroll effect on the page.
  *
  * Mount it once. It finds elements by data attribute rather than wrapping each
- * one in a React component, so a page with forty animated elements still ships
- * a single ~1KB component and runs a single rAF loop.
+ * one in a React component, so the page ships a single small component and runs
+ * a single rAF loop.
  *
- *   data-parallax="-0.18"   translateY by this fraction of the element's travel
- *                           through the viewport. Negative drifts up (slower
- *                           than the page), positive drifts down.
- *   data-focus              starts blurred and slightly scaled, then racks into
- *                           focus when it enters view — a lens pulling focus.
- *   data-rise               fades and lifts in on entry.
+ *   data-parallax="-0.18"  translateY by this fraction of the element's travel
+ *                          through the viewport.
+ *   data-rise              fades and lifts in on entry.
+ *   data-scrub             writes --p (0 → 1) as the element scrolls through
+ *                          the viewport, for scroll-linked ("Apple-style")
+ *                          scenes. 0 when its top reaches the viewport top,
+ *                          1 when its bottom reaches the viewport bottom — so a
+ *                          tall section with a sticky child scrubs exactly
+ *                          while the child is pinned.
  *
- * Everything is transform/filter/opacity only, so nothing here triggers layout.
- * Under prefers-reduced-motion the whole thing no-ops and every element is
- * rendered in its final state by CSS, so content is never hidden.
+ * Reveal state is written as a `data-in` attribute, not a class: React owns
+ * `className` and resets it on re-render, which would silently hide content
+ * again. It never touches attributes it didn't render.
+ *
+ * Under prefers-reduced-motion the whole thing no-ops and CSS renders every
+ * element in its final state.
  */
 export function ScrollFX() {
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduce.matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const root = document.documentElement;
     root.classList.add("fx-on");
 
-    // --- Focus-pull + rise, via IntersectionObserver ------------------------
-    // IO rather than scroll maths: it fires once per element, off the main
-    // thread, and works in every browser we care about (unlike scroll-driven
-    // CSS animations, which Safari only picked up recently).
-    const targets = document.querySelectorAll<HTMLElement>("[data-focus], [data-rise]");
+    // --- Rise on entry ------------------------------------------------------
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          entry.target.classList.add("fx-in");
-          io.unobserve(entry.target); // one-way; re-animating on scroll-up is nauseating
+          entry.target.setAttribute("data-in", "");
+          io.unobserve(entry.target);
         }
       },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.05 }
     );
-    targets.forEach((el) => io.observe(el));
+    const observeAll = () =>
+      document
+        .querySelectorAll<HTMLElement>("[data-rise]:not([data-in])")
+        .forEach((el) => io.observe(el));
+    observeAll();
 
-    // --- Parallax ----------------------------------------------------------
-    const layers = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
+    // --- Parallax + scrub, one rAF loop ------------------------------------
+    let layers: HTMLElement[] = [];
+    let scrubs: HTMLElement[] = [];
+    const collect = () => {
+      layers = Array.from(document.querySelectorAll<HTMLElement>("[data-parallax]"));
+      scrubs = Array.from(document.querySelectorAll<HTMLElement>("[data-scrub]"));
+    };
+    collect();
+
     let frame = 0;
-
     const apply = () => {
       frame = 0;
       const vh = window.innerHeight;
       for (const el of layers) {
         const rect = el.getBoundingClientRect();
-        // Skip anything well outside the viewport — on a long page this keeps
-        // the loop touching only the handful of layers actually on screen.
         if (rect.bottom < -vh * 0.5 || rect.top > vh * 1.5) continue;
         const speed = parseFloat(el.dataset.parallax || "0");
-        // -1 when the element is entering from below, +1 once it has left above.
         const progress = (rect.top + rect.height / 2 - vh / 2) / (vh / 2 + rect.height / 2);
         el.style.setProperty("--py", `${(progress * speed * 100).toFixed(2)}px`);
       }
+      for (const el of scrubs) {
+        const rect = el.getBoundingClientRect();
+        const travel = rect.height - vh;
+        const p = travel > 0 ? -rect.top / travel : 1 - rect.top / vh;
+        el.style.setProperty("--p", Math.min(1, Math.max(0, p)).toFixed(4));
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(apply);
     };
 
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(apply);
-    };
+    // Fast Refresh / client navigation can swap DOM nodes; pick up new ones.
+    const mo = new MutationObserver(() => {
+      observeAll();
+      collect();
+      onScroll();
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
 
     apply();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -75,6 +95,7 @@ export function ScrollFX() {
 
     return () => {
       io.disconnect();
+      mo.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame) cancelAnimationFrame(frame);

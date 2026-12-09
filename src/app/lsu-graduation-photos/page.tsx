@@ -1,15 +1,10 @@
-import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, faqPageSchema, serviceSchema } from "@/lib/schema";
-import {
-  Container,
-  LocationChips,
-  Prose,
-  Section,
-  SectionHeading,
-} from "@/components/site/Layout";
-import Breadcrumbs from "@/components/site/Breadcrumbs";
+import { Container, Prose, Section } from "@/components/site/Layout";
+import PageHero from "@/components/site/PageHero";
+import { Btn, Kicker, TextLink } from "@/components/home/kit";
+import { pic } from "@/lib/library";
 import GalleryGrid from "@/components/site/GalleryGrid";
 import FaqSection from "@/components/site/FaqSection";
 import Testimonials from "@/components/site/Testimonials";
@@ -105,43 +100,53 @@ export default function LsuGraduationPage() {
         ]}
       />
 
-      <Section>
-        <Container>
-          <Breadcrumbs trail={trail} />
-          <div className="mt-6">
-            <SectionHeading
-              as="h1"
-              eyebrow="Geaux tigers"
-              title="LSU Graduation Photos in Baton Rouge, LA"
-              lead="Cap and gown sessions on LSU's campus — the Quad, Memorial Tower, the tiger statue and the oaks along the Parade Ground — from $225."
-            />
-          </div>
+      <PageHero
+        trail={trail}
+        eyebrow="Geaux Tigers"
+        title="LSU Graduation Photos in Baton Rouge, LA"
+        lead="Cap and gown sessions on LSU’s campus (the Quad, Memorial Tower, the tiger statue and the oaks along the Parade Ground), from $225."
+        photos={[pic("senior-elyses-1"), pic("senior-dianas-1")]}
+      >
+        <div className="flex flex-wrap items-center gap-6">
+          <Btn href="/contact">Book your session</Btn>
+          <TextLink href="/pricing/senior-portraits">Senior packages</TextLink>
+        </div>
+      </PageHero>
 
-          <div className="mt-8">
-            <LocationChips locations={LSU_SPOTS} />
-          </div>
-
-          <div className="mt-10">
+      <section className="bg-sand px-6 py-24 sm:px-10">
+        <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-[1.2fr_0.8fr]">
+          <div>
+            <Kicker className="text-moss">On campus</Kicker>
+            <h2 className="mb-8 mt-3 font-serif text-4xl text-espresso sm:text-5xl">
+              The photos you’ll keep looking at
+            </h2>
             <Prose paragraphs={body} />
           </div>
+          <aside className="lg:pt-24">
+            <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-moss">Favourite spots</p>
+            <ul className="mt-5 divide-y divide-espresso/15 border-y border-espresso/15">
+              {LSU_SPOTS.map((spot, n) => (
+                <li key={spot} className="flex items-baseline gap-4 py-4">
+                  <span className="font-serif italic text-sienna">0{n + 1}</span>
+                  <span className="font-serif text-2xl text-espresso">{spot}</span>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </div>
+      </section>
 
-          <p className="mt-8">
-            <Link
-              href="/pricing/senior-portraits"
-              className="font-medium text-accent underline underline-offset-4"
-            >
-              See full senior portrait packages and pricing
-            </Link>
-          </p>
-
-          {lsuGraduationPhotos.length ? (
-            <div className="mt-14">
-              <h2 className="mb-8 text-3xl sm:text-4xl">Recent graduation sessions</h2>
-              <GalleryGrid photos={lsuGraduationPhotos} eagerCount={2} />
-            </div>
-          ) : null}
-        </Container>
-      </Section>
+      {lsuGraduationPhotos.length ? (
+        <section className="py-24">
+          <div className="mx-auto max-w-6xl px-6 sm:px-10">
+            <Kicker className="text-moss">Recent work</Kicker>
+            <h2 className="mb-12 mt-3 font-serif text-4xl text-espresso sm:text-5xl">Recent graduation sessions</h2>
+          </div>
+          <div className="px-2 sm:px-3">
+            <GalleryGrid photos={lsuGraduationPhotos} eagerCount={0} />
+          </div>
+        </section>
+      ) : null}
 
       <Testimonials items={graduationTestimonials} title="From graduation clients" />
 
@@ -153,7 +158,7 @@ export default function LsuGraduationPage() {
 
       <CtaBand
         title="Book your LSU graduation session"
-        lead="Tell me your commencement date and I'll find you a golden-hour slot on campus before they're gone."
+        lead="Tell me your commencement date and I’ll find you a golden-hour slot on campus before they’re gone."
       />
     </>
   );
